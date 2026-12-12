@@ -1,0 +1,70 @@
+/* 로그인·마이클래스·관리자·개인정보처리방침 공통 (색은 메인과 같은 A2 보라) */
+:root {
+  --pt: #7B5BC4; --pt-ink: #fff; --pt-text: #6646AE;
+  --soft1: #F4F1FB; --soft2: #EEF6F5;
+  --ink: #111; --ink2: #555; --ink3: #999; --line: #E6E6E6; --bg: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; font-size: 17px; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.narrow { max-width: 480px; }
+
+header { border-bottom: 1px solid var(--line); background: #fff; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+header img { height: 30px; display: block; }
+.util { display: flex; gap: 18px; font-size: 15px; color: var(--ink2); white-space: nowrap; }
+.util a:hover { color: var(--ink); }
+
+main { padding: 48px 0 80px; }
+h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+.lead { margin: 10px 0 0; color: var(--ink2); font-size: 18px; line-height: 1.6; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; background: var(--pt); color: var(--pt-ink); font-weight: 700; font-size: 18px; padding: 14px 24px; }
+.btn.line { background: #fff; color: var(--ink); border: 1px solid #ccc; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* 로그인 버튼 (카카오·구글 디자인 안내 색) */
+.login-btns { display: grid; gap: 12px; margin-top: 32px; }
+.login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; border-radius: 12px; font-size: 19px; font-weight: 700; border: 0; width: 100%; }
+.login-btn.kakao { background: #FEE500; color: rgba(0,0,0,.85); }
+.login-btn.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.login-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+.fine { margin-top: 20px; font-size: 15px; color: var(--ink2); line-height: 1.7; }
+.fine a { text-decoration: underline; text-underline-offset: 3px; }
+
+.notice { margin-top: 24px; padding: 14px 16px; border-radius: 10px; background: #FFF6E5; color: #7A5200; font-size: 15px; line-height: 1.6; }
+
+/* 표 */
+.table-wrap { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #FAFAFB; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.nowrap { white-space: nowrap; }
+.empty { padding: 40px 16px; text-align: center; color: var(--ink3); }
+
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #F1F1F1; color: #555; white-space: nowrap; }
+.badge.s-접수 { background: var(--soft1); color: var(--pt-text); }
+.badge.s-연락함 { background: #E8F1FB; color: #2D5F9A; }
+.badge.s-확정 { background: #E6F5EC; color: #1F7A45; }
+.badge.s-취소 { background: #F3F3F3; color: #888; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 28px; }
+.toolbar select, td select, td input { font: inherit; font-size: 16px; height: 44px; border: 1px solid #ccc; border-radius: 8px; padding: 0 10px; background: #fff; }
+td input { width: 100%; min-width: 160px; }
+
+.prose h2 { margin: 36px 0 8px; font-size: 21px; }
+.prose p, .prose li { line-height: 1.8; color: #333; }
+.prose .fill { background: #FFF3C4; padding: 0 4px; border-radius: 3px; }
+
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 14px; color: #666; }
+footer a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  header img { height: 24px; }
+  .util { font-size: 14px; }
+  h1 { font-size: 27px; }
+  main { padding-top: 32px; }
+}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>신청자 관리 · 네오비 AI 아카데미</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="index.html" aria-label="처음으로"><img src="img/logo.svg" alt="NEO-B BIZ ACADEMY"></a>
+      <nav class="util" aria-label="회원 메뉴"><a href="index.html">처음으로</a><span data-auth-slot style="display:contents"></span></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h1>신청자 관리</h1>
+      <p class="lead" id="lead">관리자 계정으로 로그인해야 볼 수 있습니다.</p>
+
+      <div id="panel" hidden>
+        <div class="toolbar">
+          <label>상태 <select id="filter">
+            <option value="">전체</option><option>접수</option><option>연락함</option><option>확정</option><option>취소</option>
+          </select></label>
+          <button type="button" class="btn line" id="csv">엑셀로 내려받기</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>신청일</th><th>이름</th><th>연락처</th><th>과정</th><th>남긴 말</th><th>상태</th><th>관리 메모</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="fine">상태나 관리 메모를 바꾸면 바로 저장됩니다. 신청자는 마이클래스에서 상태만 볼 수 있고, 관리 메모는 볼 수 없게 화면에서 빼 두었습니다.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const STATUS = ['접수', '연락함', '확정', '취소'];
+    let all = [];
+
+    const fmt = d => new Date(d).toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+    function render() {
+      const f = document.getElementById('filter').value;
+      const list = f ? all.filter(r => r.status === f) : all;
+      const rows = document.getElementById('rows');
+      if (!list.length) { rows.innerHTML = '<tr><td colspan="7" class="empty">신청이 없습니다.</td></tr>'; return; }
+      rows.innerHTML = list.map(r => `
+        <tr data-id="${r.id}">
+          <td class="nowrap">${fmt(r.created_at)}</td>
+          <td class="nowrap">${NEOB.esc(r.name)}</td>
+          <td class="nowrap"><a href="tel:${NEOB.esc(r.phone)}">${NEOB.esc(r.phone)}</a></td>
+          <td>${NEOB.esc(r.course)}</td>
+          <td>${NEOB.esc(r.memo || '')}</td>
+          <td><select data-field="status">${STATUS.map(s => `<option${s === r.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+          <td><input data-field="admin_note" value="${NEOB.esc(r.admin_note || '')}" placeholder="예: 12/9 통화, 1월반 희망"></td>
+        </tr>`).join('');
+    }
+
+    async function save(id, field, value) {
+      const { error } = await NEOB.sb.from('applications').update({ [field]: value || null }).eq('id', id);
+      if (error) { NEOB.alertBox('저장하지 못했습니다. 새로고침 뒤 다시 해 주세요.'); return; }
+      const r = all.find(x => String(x.id) === String(id));
+      if (r) r[field] = value;
+      NEOB.alertBox('저장했습니다.');
+      if (field === 'status') render();
+    }
+
+    document.getElementById('rows').addEventListener('change', e => {
+      const el = e.target.closest('[data-field]');
+      if (el) save(el.closest('tr').dataset.id, el.dataset.field, el.value.trim());
+    });
+    document.getElementById('filter').addEventListener('change', render);
+
+    document.getElementById('csv').addEventListener('click', () => {
+      const head = ['신청일', '이름', '연락처', '과정', '남긴 말', '상태', '관리 메모'];
+      const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [head, ...all.map(r => [fmt(r.created_at), r.name, r.phone, r.course, r.memo, r.status, r.admin_note])]
+        .map(row => row.map(cell).join(','));
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `강의신청_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    (async () => {
+      const user = await NEOB.getUser();
+      if (!user) { location.href = 'login.html?next=admin.html'; return; }
+      if (!(await NEOB.isAdmin())) { document.getElementById('lead').textContent = '이 계정은 관리자가 아닙니다. 관리자 구글 계정으로 다시 로그인해 주세요.'; return; }
+      const { data, error } = await NEOB.sb.from('applications').select('*').order('created_at', { ascending: false });
+      if (error) { document.getElementById('lead').textContent = '목록을 불러오지 못했습니다.'; return; }
+      all = data;
+      document.getElementById('lead').textContent = `전체 ${all.length}건 · 접수 ${all.filter(r => r.status === '접수').length}건`;
+      document.getElementById('panel').hidden = false;
+      render();
+    })();
+  </script>
+</body>
+</html>

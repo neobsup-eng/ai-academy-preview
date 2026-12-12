@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko" data-c="a2">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>네오비 AI 아카데미</title>
+  <meta name="description" content="공인중개사를 위한 AI 실무 강의. 챗GPT 첫걸음부터 매물 광고문, 블로그, 릴스, 나만의 업무 도구까지.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <style>
+    /* 확정: A2 보라 (12/8). A1 부드러운 분홍·A3 민트는 보관용 — 주소 뒤 ?c=a1 / ?c=a3 로 다시 볼 수 있음 */
+    :root, [data-c="a1"] {
+      --pt: #B0559F; --pt-ink: #fff; --pt-text: #96407F;
+      --soft1: #FAF2F8; --soft2: #EEF7F4; --soft3: #F4F1F9;
+      --sub: #3E8F86;
+    }
+    [data-c="a2"] {
+      --pt: #7B5BC4; --pt-ink: #fff; --pt-text: #6646AE;
+      --soft1: #F4F1FB; --soft2: #EEF6F5; --soft3: #FAF3F8;
+      --sub: #4A7F99;
+    }
+    [data-c="a3"] {
+      --pt: #1E8C84; --pt-ink: #fff; --pt-text: #17756E;
+      --soft1: #ECF6F4; --soft2: #F8F2F7; --soft3: #F1F4F8;
+      --sub: #A0518F;
+    }
+    :root { --ink: #111; --ink2: #555; --ink3: #999; --line: #E6E6E6; --bg: #fff; --wrap: 1120px; }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    [id] { scroll-margin-top: 140px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 16px; }
+    .ex { display: inline-block; margin-left: 10px; padding: 3px 8px; border-radius: 4px; background: #F1F1F1; color: #888; font-size: 14px; font-weight: 600; vertical-align: middle; }
+
+    /* 상단 */
+    header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
+    .top { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { height: 30px; width: auto; display: block; }
+    .util { display: flex; gap: 18px; font-size: 15px; color: var(--ink2); white-space: nowrap; }
+    .util [data-auth-slot] { display: contents; }
+    .util a:hover { color: var(--ink); }
+    .gnb { display: flex; justify-content: space-between; height: 60px; align-items: center; font-size: 19px; font-weight: 700; overflow-x: auto; gap: 24px; scrollbar-width: none; }
+    .gnb::-webkit-scrollbar { display: none; }
+    .gnb a, .gnb button { white-space: nowrap; padding: 12px 0; border-bottom: 2px solid transparent; }
+    .gnb a:hover, .gnb button:hover { color: var(--pt-text); border-color: var(--pt); }
+
+    /* 배너 */
+    .hero { position: relative; overflow: hidden; }
+    .slides { display: flex; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+    .slide { flex: 0 0 100%; min-height: 420px; display: flex; align-items: center; }
+    .slide .wrap { width: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; padding-top: 36px; padding-bottom: 48px; }
+    .pill { display: inline-block; padding: 14px 32px; border-radius: 999px; background: var(--pill, #1F4E45); color: #fff; font-size: 22px; font-weight: 600; }
+    .slide h2 { margin: 24px 0 0; font-size: 50px; line-height: 1.3; font-weight: 800; letter-spacing: -.02em; }
+    .slide h2 em { font-style: normal; color: var(--pt-text); }
+    .slide .note { margin: 20px 0 0; font-size: 17px; color: var(--ink2); line-height: 1.7; }
+    .hero-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.75); display: grid; place-items: center; font-size: 24px; color: #666; box-shadow: 0 1px 4px rgba(0,0,0,.08); z-index: 2; }
+    .hero-arrow.prev { left: max(16px, calc(50% - var(--wrap)/2 - 40px)); }
+    .hero-arrow.next { right: max(16px, calc(50% - var(--wrap)/2 - 40px)); }
+    .dots { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; }
+    .dots button { width: 10px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.18); transition: width .3s; }
+    .dots button[aria-current="true"] { width: 28px; background: var(--pt); }
+
+    /* 배너 그림 */
+    .mock { justify-self: center; width: 100%; max-width: 420px; }
+    .phone { width: 270px; margin: 0 auto; border-radius: 30px; background: #fff; border: 8px solid #1d1d1f; padding: 14px 12px; box-shadow: 0 18px 40px rgba(0,0,0,.12); }
+    .bub { font-size: 16px; line-height: 1.5; padding: 9px 12px; border-radius: 14px; margin-top: 8px; max-width: 88%; }
+    .bub.me { margin-left: auto; background: var(--pt); color: var(--pt-ink); border-bottom-right-radius: 4px; }
+    .bub.ai { background: #F2F2F4; border-bottom-left-radius: 4px; }
+    .listing { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.1); }
+    .listing .g { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; text-align: center; font-size: 16px; }
+    .listing .g div { background: #F5F5F7; border-radius: 10px; padding: 8px 0; }
+    .listing .g small { display: block; color: var(--ink3); font-size: 13px; }
+    .listing .go { margin-top: 12px; border-radius: 10px; padding: 10px 12px; background: var(--soft1); color: var(--pt-text); font-size: 16px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+    .browser { background: #fff; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.1); overflow: hidden; }
+    .browser .bar { display: flex; gap: 5px; padding: 10px 12px; background: #F3F3F5; }
+    .browser .bar i { width: 8px; height: 8px; border-radius: 50%; background: #D5D5D8; }
+    .browser .in { padding: 16px; font-size: 15px; }
+    .browser .row { display: grid; grid-template-columns: 1.4fr 1fr .8fr; gap: 6px; padding: 7px 0; border-bottom: 1px solid #F0F0F0; }
+    .browser .row.h { color: var(--ink3); font-weight: 600; }
+    .browser .st { justify-self: start; padding: 1px 7px; border-radius: 4px; background: var(--soft2); color: var(--sub); font-weight: 700; font-size: 13px; }
+
+    /* 섹션 */
+    section.blk { padding: 56px 0 8px; }
+    .hd { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+    .hd h3 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+    .more { font-size: 16px; color: var(--ink2); display: inline-flex; align-items: center; gap: 2px; }
+    .more:hover { color: var(--ink); }
+
+    /* 강의 카드 */
+    .carousel { position: relative; }
+    .row { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3*16px)/4); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; margin: 0 -4px; scrollbar-width: none; }
+    .row::-webkit-scrollbar { display: none; }
+    .card { scroll-snap-align: start; border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); overflow: hidden; display: flex; flex-direction: column; transition: transform .3s, box-shadow .3s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.1); }
+    .thumb { position: relative; aspect-ratio: 5/4; background: var(--tb, var(--soft1)); overflow: hidden; }
+    .thumb::before { content: ""; position: absolute; right: -12%; top: -10%; width: 58%; height: 130%; background: var(--pt); opacity: .08; transform: skewX(-18deg); }
+    .thumb::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: #fff; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+    .ribbon { position: absolute; left: 0; top: 14px; z-index: 2; background: var(--pt); color: var(--pt-ink); font-size: 15px; font-weight: 700; padding: 6px 20px 6px 14px; border-radius: 0 999px 999px 0; }
+    .heart { position: absolute; right: 10px; top: 10px; z-index: 2; font-size: 24px; color: rgba(0,0,0,.35); }
+    .heart[aria-pressed="true"] { color: var(--pt); }
+    .th-icon { position: absolute; left: 7%; bottom: 15%; width: 35%; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 44px; color: var(--pt-text); box-shadow: 0 6px 16px rgba(0,0,0,.08); z-index: 1; }
+    .th-type { position: absolute; right: 7%; top: 20%; text-align: left; z-index: 1; line-height: 1.12; }
+    .th-type small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink2); margin-bottom: 4px; }
+    .th-type b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .th-type b.hl { color: var(--pt-text); }
+    .tag { position: absolute; right: 10px; bottom: 8px; z-index: 2; background: #111; color: #fff; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+    .ttl { margin: 0; padding: 16px 18px 20px; font-size: 18px; font-weight: 500; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(18px*1.45*2 + 36px); }
+    .c-arrow { position: absolute; top: 40%; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ddd; background: #fff; display: grid; place-items: center; color: #777; z-index: 3; }
+    .c-arrow.prev { left: -52px; } .c-arrow.next { right: -52px; }
+
+    /* 띠 배너 */
+    .band { margin-top: 48px; border-radius: 4px; background: var(--soft3); padding: 26px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden; position: relative; }
+    .band .brand { display: block; font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #555; }
+    .band .brand em { font-style: normal; color: var(--pt-text); }
+    .band .chip { display: inline-block; margin-top: 10px; background: var(--pt); color: var(--pt-ink); font-size: 32px; font-weight: 800; letter-spacing: -.02em; padding: 8px 28px; border-radius: 999px; }
+    .band p { margin: 14px 0 0; font-size: 20px; font-weight: 700; color: #333; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; background: var(--pt); color: var(--pt-ink); font-weight: 700; font-size: 18px; padding: 16px 28px; border-radius: 8px; white-space: nowrap; }
+    .btn.dark { background: #333; color: #fff; }
+
+    /* 소식 */
+    .news { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 40px; }
+    .news-main { border-radius: 14px; background: var(--soft2); padding: 36px 32px; min-height: 300px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .news-main .lab { font-size: 17px; font-weight: 700; color: #333; display: flex; align-items: center; gap: 10px; }
+    .news-main .lab::after { content: ""; width: 60px; height: 1px; background: #666; }
+    .news-main h4 { margin: 22px 0 0; font-size: 42px; line-height: 1.25; font-weight: 900; letter-spacing: -.02em; }
+    .news-main h4 em { font-style: normal; color: var(--pt-text); }
+    .news-main p { margin: 14px 0 0; font-size: 18px; color: #444; line-height: 1.6; }
+    .news-main a.lnk { margin-top: auto; padding-top: 24px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+    .news-main .deco { position: absolute; right: -40px; bottom: -40px; width: 220px; height: 220px; border-radius: 50%; background: var(--pt); opacity: .12; }
+    .news-list { display: flex; flex-direction: column; gap: 14px; }
+    .news-item { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 22px; align-items: center; }
+    .news-item .ph { aspect-ratio: 5/4; border-radius: 12px; background: var(--tb); display: grid; place-items: center; font-size: 42px; color: var(--pt-text); }
+    .news-item small { color: var(--ink3); font-size: 14px; }
+    .news-item b { display: block; margin-top: 4px; font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .news-item dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 16px; }
+    .news-item dt { color: #444; font-weight: 600; } .news-item dd { margin: 0; color: var(--ink3); }
+
+    /* 공지·게시판 */
+    .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+    .board .hd { margin-bottom: 0; padding-bottom: 10px; border-bottom: 1px solid #333; }
+    .board .hd h3 { font-size: 22px; }
+    .board ul { list-style: none; margin: 0; padding: 6px 0 0; }
+    .board li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; font-size: 17px; color: #444; }
+    .board li a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .board li a:hover { text-decoration: underline; }
+    .board li time { color: var(--ink3); flex-shrink: 0; }
+
+    /* 후기 */
+    .rv-row { grid-auto-columns: calc((100% - 3*16px)/4); }
+    .rv { scroll-snap-align: start; border: 1px solid #ddd; padding: 22px 18px; background: #fff; display: flex; flex-direction: column; }
+    .rv .q { color: var(--pt); font-size: 34px; line-height: .6; font-family: Georgia, serif; opacity: .6; }
+    .rv h5 { margin: 10px 0 0; font-size: 19px; font-weight: 700; line-height: 1.4; min-height: 2.8em; }
+    .rv .stars { margin-top: 12px; color: #666; font-size: 16px; letter-spacing: 1px; }
+    .rv .cls { margin-top: 14px; display: flex; gap: 6px; font-size: 16px; color: #555; padding-bottom: 14px; border-bottom: 1px solid #E5E5E5; }
+    .rv .cls iconify-icon { color: var(--pt); font-size: 20px; flex-shrink: 0; }
+    .rv p { margin: 14px 0 0; font-size: 16px; color: #666; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* 아래 */
+    footer { margin-top: 80px; border-top: 1px solid var(--line); }
+    .f1 { display: flex; justify-content: space-between; align-items: center; height: 62px; font-size: 17px; }
+    .f1 nav { display: flex; gap: 40px; font-weight: 600; }
+    .f1 .r { display: flex; gap: 0; color: #666; font-size: 15px; }
+    .f1 .r a + a::before { content: ""; display: inline-block; width: 1px; height: 10px; background: #bbb; margin: 0 10px; }
+    .f2 { border-top: 1px solid var(--line); }
+    .f2 .wrap { display: flex; justify-content: space-between; gap: 32px; padding-top: 18px; padding-bottom: 40px; font-size: 14px; color: #666; line-height: 1.8; }
+    .f2 .ask { display: flex; align-items: center; gap: 14px; align-self: flex-start; }
+    .f2 .ask .btn { padding: 11px 24px; border-radius: 0; font-size: 16px; }
+
+    .to-top { position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--pt); color: var(--pt-ink); display: grid; place-items: center; font-size: 26px; box-shadow: 0 6px 16px rgba(0,0,0,.15); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .to-top.on { opacity: 1; pointer-events: auto; }
+
+    /* 상담 창 */
+    dialog { border: 0; border-radius: 16px; padding: 0; background: #fff; color: var(--ink); width: min(440px, calc(100% - 32px)); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+    dialog::backdrop { background: rgba(0,0,0,.45); }
+    .dlg { padding: 28px 24px 24px; }
+    .dlg h3 { margin: 0; font-size: 26px; font-weight: 800; }
+    .dlg > p { margin: 8px 0 18px; color: var(--ink2); font-size: 16px; line-height: 1.6; }
+    .dlg label { display: block; margin-top: 14px; font-size: 16px; color: var(--ink2); }
+    .dlg input:not([type=checkbox]), .dlg select { margin-top: 6px; width: 100%; height: 54px; border: 1px solid #ddd; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 18px; color: var(--ink); background: #fff; }
+    .dlg input:focus, .dlg select:focus { outline: 2px solid var(--pt); outline-offset: -1px; }
+    .dlg .agree { display: flex; gap: 8px; align-items: flex-start; }
+    .dlg .agree input { accent-color: var(--pt); margin-top: 2px; }
+    .dlg .btn { width: 100%; justify-content: center; margin-top: 20px; height: 56px; font-size: 18px; }
+    .dlg .x { position: absolute; right: 14px; top: 14px; font-size: 24px; color: #999; }
+    #form-msg { margin: 12px 0 0; font-size: 15px; color: var(--pt-text); }
+    .dlg textarea { margin-top: 6px; width: 100%; min-height: 84px; border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; font: inherit; font-size: 17px; color: var(--ink); resize: vertical; }
+    .dlg textarea:focus { outline: 2px solid var(--pt); outline-offset: -1px; }
+    .dlg .opt { color: var(--ink3); font-size: 14px; }
+    .dlg .agree a { text-decoration: underline; text-underline-offset: 3px; }
+    .login-btns { display: grid; gap: 12px; margin-top: 18px; }
+    .login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 58px; border-radius: 12px; font-size: 19px; font-weight: 700; width: 100%; }
+    .login-btn.kakao { background: #FEE500; color: rgba(0,0,0,.85); }
+    .login-btn.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+    .login-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .done { text-align: center; padding: 12px 0 4px; }
+    .done iconify-icon { font-size: 56px; color: var(--pt); }
+    .done p { font-size: 18px; line-height: 1.6; color: var(--ink); }
+
+    @media (max-width: 1240px) { .c-arrow { display: none; } }
+    @media (max-width: 900px) {
+      .slide .wrap { grid-template-columns: 1fr; text-align: left; }
+      .mock { max-width: 300px; justify-self: start; }
+      .phone { margin: 0; }
+      .row, .rv-row { grid-auto-columns: 44%; }
+      .news, .boards { grid-template-columns: minmax(0,1fr); gap: 32px; }
+      .band { flex-direction: column; align-items: flex-start; padding: 24px; }
+    }
+    @media (max-width: 640px) {
+      .util { font-size: 14px; gap: 14px; }
+      .util .hide-m { display: none; }
+      .logo { height: 26px; }
+      .gnb { justify-content: flex-start; font-size: 17px; height: 52px; }
+      .pill { font-size: 17px; padding: 10px 20px; }
+      .slide h2 { font-size: 32px; }
+      .slide .note { font-size: 15px; }
+      .slide .wrap { padding-bottom: 44px; }
+      .mock { display: none; }
+      .hero-arrow { display: none; }
+      .slide { min-height: 300px; }
+      .hd h3 { font-size: 25px; }
+      .row, .rv-row { grid-auto-columns: 72%; }
+      .th-type b { font-size: 24px; }
+      .band .brand { font-size: 15px; }
+      .band .chip { font-size: 24px; padding: 7px 20px; }
+      .band p { font-size: 17px; }
+      .news-main h4 { font-size: 32px; }
+      .news-item { grid-template-columns: 96px minmax(0,1fr); gap: 14px; }
+      .news-item b { font-size: 17px; }
+      .f1 { flex-direction: column; height: auto; padding: 14px 16px; gap: 8px; align-items: flex-start; }
+      .f1 nav { gap: 20px; }
+      .f2 .wrap { flex-direction: column; gap: 16px; padding-bottom: 90px; }
+      .to-top { width: 46px; height: 46px; font-size: 22px; right: 16px; bottom: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .slides, .card { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap top">
+      <a href="index.html" aria-label="네오비 AI 아카데미 처음으로"><img class="logo" src="img/logo.svg" alt="NEO-B BIZ ACADEMY"></a>
+      <nav class="util" aria-label="회원 메뉴">
+        <a href="#" class="hide-m" data-open-consult>강의 신청</a><span data-auth-slot><a href="login.html">로그인</a><a href="login.html">회원가입</a></span>
+      </nav>
+    </div>
+    <div class="wrap">
+      <nav class="gnb" aria-label="주 메뉴">
+        <a href="#news">아카데미</a>
+        <a href="#new">클래스</a>
+        <a href="#free">무료클래스</a>
+        <a href="#board">커뮤니티</a>
+        <a href="#reviews">수강후기</a>
+        <button type="button" data-open-consult>교육상담실</button>
+        <a href="my.html">마이클래스</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 배너 -->
+    <section class="hero" aria-label="주요 소식">
+      <div class="slides" id="slides">
+        <div class="slide" style="background: var(--soft2)">
+          <div class="wrap">
+            <div>
+              <span class="pill" style="--pill: var(--sub)">12월 개강 | AI 왕초보반</span>
+              <h2>챗GPT, 휴대폰 하나로<br><em>처음부터 천천히</em></h2>
+              <p class="note">※ 5060 추천 · 앱 설치와 로그인부터 같이 합니다<br>※ 모든 수업 녹화본 다시 보기 제공</p>
+            </div>
+            <div class="mock">
+              <div class="phone">
+                <div class="bub me">등기부 사진인데 쉽게&nbsp;설명해&nbsp;줘</div>
+                <div class="bub ai">이 집에는 은행 대출(근저당) 1건이 있어요. 금액은…</div>
+                <div class="bub me">계약 전에 뭘 확인해야&nbsp;해?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide" style="background: var(--soft1)">
+          <div class="wrap">
+            <div>
+              <span class="pill" style="--pill: var(--pt); color: var(--pt-ink)">모집 중 | 중개 실무 AI반</span>
+              <h2>광고문·블로그·상담 문자<br><em>AI와 함께 씁니다</em></h2>
+              <p class="note">※ 예제 대신 내 매물로 실습합니다<br>※ 표시 의무 항목·과장 표현 점검 순서 포함</p>
+            </div>
+            <div class="mock">
+              <div class="listing">
+                <small style="color:var(--ink3);font-size:14px">오늘 실습할 내 매물</small>
+                <div style="font-weight:800;font-size:21px;margin-top:2px">한빛마을 3단지 1204호</div>
+                <div class="g"><div><small>전용</small>84㎡</div><div><small>방향</small>남향</div><div><small>층</small>12층</div></div>
+                <div class="go"><iconify-icon icon="solar:magic-wand-bold"></iconify-icon>광고문 초안 만들기</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide" style="background: var(--soft3)">
+          <div class="wrap">
+            <div>
+              <span class="pill" style="--pill: #222">NEW | 바이브코딩반</span>
+              <h2>코드 몰라도<br><em>말로 만드는 내 업무 도구</em></h2>
+              <p class="note">※ 엑셀 매물표를 휴대폰으로 보는 웹페이지로<br>※ 고객 안내 페이지까지 직접 만들어 봅니다</p>
+            </div>
+            <div class="mock">
+              <div class="browser">
+                <div class="bar"><i></i><i></i><i></i></div>
+                <div class="in">
+                  <div style="font-weight:800;font-size:17px;margin-bottom:6px">우리 사무소 매물표</div>
+                  <div class="row h"><span>단지</span><span>가격</span><span>상태</span></div>
+                  <div class="row"><span>한빛마을 3단지</span><span>6억 2천</span><span class="st">광고 중</span></div>
+                  <div class="row"><span>푸른숲 1단지</span><span>4억 8천</span><span class="st">광고 중</span></div>
+                  <div class="row"><span>해오름 2차</span><span>월 90</span><span class="st">계약</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="hero-arrow prev" type="button" aria-label="이전 배너"><iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon></button>
+      <button class="hero-arrow next" type="button" aria-label="다음 배너"><iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></button>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <div class="wrap">
+      <section class="blk" id="new">
+        <div class="hd"><h3>신규 &amp; 이벤트 클래스<span class="ex">예시</span></h3></div>
+        <div class="carousel"><div class="row" data-cards="newCls"></div></div>
+      </section>
+
+      <section class="blk" id="free">
+        <div class="hd"><h3>무료클래스<span class="ex">예시</span></h3></div>
+        <div class="carousel"><div class="row" data-cards="freeCls"></div></div>
+      </section>
+
+      <section class="blk" id="classes">
+        <div class="hd"><h3>추천클래스</h3></div>
+        <div class="carousel">
+          <button class="c-arrow prev" type="button" aria-label="이전"><iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon></button>
+          <div class="row" data-cards="recCls"></div>
+          <button class="c-arrow next" type="button" aria-label="다음"><iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></button>
+        </div>
+      </section>
+
+      <div class="band">
+        <div>
+          <span class="brand">NEO-B <em>BIZ</em> ACADEMY</span><span class="chip">중개 실무 AI반 1기</span>
+          <p>내 매물로 광고문·블로그·릴스까지, 수업이 끝나면 결과물이 남습니다</p>
+        </div>
+        <button type="button" class="btn" data-open-consult>수강 상담 신청<iconify-icon icon="solar:arrow-right-linear"></iconify-icon></button>
+      </div>
+
+      <section class="blk" id="news">
+        <div class="hd"><h3>아카데미 소식<span class="ex">예시</span></h3></div>
+        <div class="news">
+          <div class="news-main">
+            <span class="lab">오픈 안내</span>
+            <h4>네오비 AI 아카데미<br><em>정식 오픈</em></h4>
+            <p>공인중개사를 위한 AI 실무 강의,<br>왕초보반부터 바이브코딩반까지 네 과정으로 시작합니다.</p>
+            <a class="lnk" href="#classes">과정 자세히 보기 →</a>
+            <span class="deco" aria-hidden="true"></span>
+          </div>
+          <div class="news-list" id="news-list"></div>
+        </div>
+      </section>
+
+      <section class="blk" id="board">
+        <div class="boards">
+          <div class="board">
+            <div class="hd"><h3>공지사항<span class="ex">예시</span></h3><a class="more" href="#">전체보기<iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></a></div>
+            <ul id="notice"></ul>
+          </div>
+          <div class="board">
+            <div class="hd"><h3>자유게시판<span class="ex">예시</span></h3><a class="more" href="#">전체보기<iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></a></div>
+            <ul id="free-board"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="blk" id="reviews">
+        <div class="hd"><h3>수강후기<span class="ex">예시</span></h3><a class="more" href="#">전체보기<iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></a></div>
+        <div class="carousel">
+          <button class="c-arrow prev" type="button" aria-label="이전"><iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon></button>
+          <div class="row rv-row" id="rv-row"></div>
+          <button class="c-arrow next" type="button" aria-label="다음"><iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap f1">
+      <nav><a href="#classes">클래스</a><a href="#free">무료클래스</a><a href="#board">커뮤니티</a></nav>
+      <div class="r"><a href="#">서비스 이용약관</a><a href="privacy.html">개인정보처리방침</a><a href="#">SNS</a></div>
+    </div>
+    <div class="f2">
+      <div class="wrap">
+        <div class="ask"><button type="button" class="btn dark" data-open-consult>문의하기</button><span>평일 기준 순서대로 답변드립니다.</span></div>
+        <div>
+          상호 · 대표자 · 주소 · 사업자등록번호 <b>(입력 예정)</b><br>
+          문의메일 (입력 예정) · 개인정보관리책임자 (입력 예정)<br>
+          © 2026 NEO-B BIZ ACADEMY. ALL RIGHTS RESERVED.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a class="to-top" id="to-top" href="#" aria-label="맨 위로"><iconify-icon icon="solar:arrow-up-linear"></iconify-icon></a>
+
+  <dialog id="consult">
+    <div class="dlg">
+      <button class="x" type="button" data-close aria-label="닫기"><iconify-icon icon="solar:close-circle-linear"></iconify-icon></button>
+      <h3>강의 신청</h3>
+
+      <form id="apply-form" novalidate hidden>
+        <p>신청하시면 담당자가 남기신 연락처로 연락드립니다. 상담은 무료입니다.</p>
+        <label>이름<input name="name" required maxlength="40" autocomplete="name" placeholder="성함을 적어 주세요"></label>
+        <label>연락처<input name="phone" type="tel" required maxlength="20" autocomplete="tel" placeholder="010-0000-0000"></label>
+        <label>신청 과정<select name="course"></select></label>
+        <label>남기실 말 <span class="opt">(선택)</span><textarea name="memo" maxlength="500" placeholder="예: 평일 저녁 수업을 원해요"></textarea></label>
+        <label class="agree"><input type="checkbox" name="agree" required><span>강의 상담을 위한 개인정보 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label>
+        <button type="submit" class="btn">신청하기</button>
+        <p id="form-msg" hidden role="status"></p>
+      </form>
+
+      <div id="apply-done" class="done" hidden>
+        <iconify-icon icon="solar:check-circle-bold"></iconify-icon>
+        <p><b>신청이 접수되었습니다.</b><br>담당자가 곧 연락드리겠습니다.</p>
+        <a class="btn" href="my.html">마이클래스에서 확인하기</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // 강의 카드
+    const C = {
+      basic: { l: ['AI', '왕초보반'], icon: 'solar:smartphone-2-bold-duotone', course: 'AI 왕초보반', tag: '입문', bg: 'var(--soft2)', title: 'AI_왕초보반_: 챗GPT_가입부터 첫_질문까지' },
+      work:  { l: ['중개 실무', 'AI반'], icon: 'solar:buildings-2-bold-duotone', course: '중개 실무 AI반', tag: '실무', bg: 'var(--soft1)', title: '중개_실무_AI반_: 광고문·블로그·상담_문자를 AI와_함께' },
+      sns:   { l: ['SNS', '영상반'], icon: 'solar:videocamera-record-bold-duotone', course: 'SNS 영상반', tag: '영상', bg: 'var(--soft3)', title: 'SNS_영상반_: 현장_영상_하나로 릴스·쇼츠_만들기' },
+      vibe:  { l: ['바이브', '코딩반'], icon: 'solar:code-square-bold-duotone', course: '바이브코딩반', tag: '도구', bg: 'var(--soft2)', title: '바이브코딩반_: 코드_없이 말로_만드는 내_업무_도구' },
+    };
+    const free = [
+      { l: ['챗GPT', '10분 맛보기'], icon: 'solar:chat-round-dots-bold-duotone', tag: '무료특강', bg: 'var(--soft1)', title: '챗GPT_10분_맛보기_: 휴대폰으로 첫_질문_해_보기' },
+      { l: ['광고문', '점검 5가지'], icon: 'solar:checklist-minimalistic-bold-duotone', tag: '무료특강', bg: 'var(--soft2)', title: 'AI가_쓴_광고문, 올리기_전 점검_5가지' },
+      { l: ['얼굴 없이', '릴스'], icon: 'solar:clapperboard-play-bold-duotone', tag: '무료특강', bg: 'var(--soft3)', title: '얼굴_안_나와도_되는 현장_영상_릴스' },
+      { l: ['등기부', '쉽게 읽기'], icon: 'solar:document-text-bold-duotone', tag: '무료특강', bg: 'var(--soft1)', title: '등기부_사진_올려서 쉬운_말로 풀어_보기' },
+    ];
+    const lists = {
+      newCls: [{ ...C.basic, badge: '추천' }, { ...C.work, badge: '이벤트' }, { ...C.vibe, badge: 'NEW' }, { ...C.sns, badge: '추천' }],
+      freeCls: free,
+      recCls: [{ ...C.basic, badge: '추천' }, { ...C.work, badge: '추천' }, { ...C.sns, badge: '추천' }, C.vibe, free[0], free[1]],
+    };
+    const card = d => `
+      <a class="card" href="#" data-open-consult data-course="${d.course || '무료특강'}">
+        <div class="thumb" style="--tb:${d.bg}">
+          ${d.badge ? `<span class="ribbon">${d.badge}</span>` : ''}
+          <button class="heart" type="button" aria-label="찜하기" aria-pressed="false"><iconify-icon icon="solar:heart-linear"></iconify-icon></button>
+          <span class="th-icon"><iconify-icon icon="${d.icon}"></iconify-icon></span>
+          <div class="th-type"><small>NEO-B BIZ</small><b>${d.l[0]}</b><b class="hl">${d.l[1]}</b></div>
+          <span class="tag">${d.tag}</span>
+        </div>
+        <p class="ttl">${d.title.replaceAll('_', '&nbsp;')}</p>
+      </a>`;
+    document.querySelectorAll('[data-cards]').forEach(el => { el.innerHTML = lists[el.dataset.cards].map(card).join(''); });
+
+    // 소식
+    const news = [
+      { icon: 'solar:smartphone-2-bold-duotone', bg: 'var(--soft2)', cat: 'NEO-B 클래스', t: 'AI 왕초보반 12월 개강', who: '네오비 강사진', term: '2주' },
+      { icon: 'solar:buildings-2-bold-duotone', bg: 'var(--soft1)', cat: 'NEO-B 클래스', t: '중개 실무 AI반 1기 모집', who: '네오비 강사진', term: '4주' },
+      { icon: 'solar:code-square-bold-duotone', bg: 'var(--soft3)', cat: 'NEO-B 클래스', t: '바이브코딩반 오픈', who: '네오비 강사진', term: '(미정)' },
+    ];
+    document.getElementById('news-list').innerHTML = news.map(n => `
+      <a class="news-item" href="#classes">
+        <span class="ph" style="--tb:${n.bg}"><iconify-icon icon="${n.icon}"></iconify-icon></span>
+        <div><small>${n.cat}</small><b>${n.t}</b><dl><dt>강사</dt><dd>${n.who}</dd><dt>기간</dt><dd>${n.term}</dd></dl></div>
+      </a>`).join('');
+
+    // 공지·게시판
+    const notice = [['[공지] 네오비 AI 아카데미 사이트 오픈 안내', '2026.12.08'], ['[공지] 12월 AI 왕초보반 개강 일정 안내', '2026.12.05'], ['[안내] 수강 상담 운영 시간 안내', '2026.12.03'], ['[공지] 녹화본 다시 보기 이용 방법', '2026.12.01']];
+    const board = [['챗GPT로 첫 광고문 써 봤습니다', '2026.12.08'], ['릴스 대본 이렇게 바꿨더니 반응이 달라요', '2026.12.08'], ['등기부 사진 올릴 때 질문 있습니다', '2026.12.07'], ['2주차 실습 결과물 올립니다', '2026.12.07']];
+    const li = ([t, d]) => `<li><a href="#">${t}</a><time>${d}</time></li>`;
+    document.getElementById('notice').innerHTML = notice.map(li).join('');
+    document.getElementById('free-board').innerHTML = board.map(li).join('');
+
+    // 후기
+    const reviews = [
+      ['광고문, 이제 고치기만 합니다', '중개 실무 AI반', '광고문 쓰는 게 제일 싫었는데 이제는 사진 올리고 몇 줄 적으면 초안이 나옵니다. 고치는 것만 제가 합니다.'],
+      ['예순셋에 처음 챗GPT를 깔았습니다', 'AI 왕초보반', '손주한테 안 물어보고 혼자 씁니다. 한 화면씩 천천히 가 줘서 따라갈 수 있었습니다.'],
+      ['블로그를 일주일에 세 편씩 올립니다', '중개 실무 AI반', '일주일에 한 편도 못 올렸는데 지금은 세 편씩 올립니다. 조회수보다 문의 전화가 늘어난 게 더 반갑습니다.'],
+      ['얼굴 안 나와도 릴스가 됐습니다', 'SNS 영상반', '현장에서 찍은 영상에 대본만 붙였더니 릴스가 됐습니다. 얼굴 안 나와도 된다는 게 저한테는 컸습니다.'],
+      ['엑셀 매물표를 웹페이지로 바꿨습니다', '바이브코딩반', '말로 설명해서 매물표를 웹페이지로 바꿨습니다. 직원들이 휴대폰으로 바로 봅니다. 코드는 한 줄도 안 쳤습니다.'],
+    ];
+    document.getElementById('rv-row').innerHTML = reviews.map(([t, c, p]) => `
+      <article class="rv">
+        <span class="q" aria-hidden="true">&ldquo;</span>
+        <h5>${t}</h5>
+        <div class="stars" aria-label="별점 5점">★★★★★</div>
+        <div class="cls"><iconify-icon icon="solar:play-circle-bold"></iconify-icon>${c}</div>
+        <p>${p}</p>
+      </article>`).join('');
+
+    // 찜
+    document.addEventListener('click', e => {
+      const h = e.target.closest('.heart');
+      if (!h) return;
+      e.preventDefault(); e.stopPropagation();
+      const on = h.getAttribute('aria-pressed') !== 'true';
+      h.setAttribute('aria-pressed', on);
+      h.firstElementChild.setAttribute('icon', on ? 'solar:heart-bold' : 'solar:heart-linear');
+    }, true);
+
+    // 카드 줄 화살표
+    document.querySelectorAll('.carousel').forEach(cr => {
+      const row = cr.querySelector('.row');
+      cr.querySelectorAll('.c-arrow').forEach(b => b.addEventListener('click', () => {
+        row.scrollBy({ left: (b.classList.contains('next') ? 1 : -1) * row.clientWidth, behavior: 'smooth' });
+      }));
+    });
+
+    // 배너
+    const slides = document.getElementById('slides'), dots = document.getElementById('dots');
+    const n = slides.children.length;
+    let cur = 0, timer;
+    for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번 배너`); b.onclick = () => go(i); dots.appendChild(b); }
+    function go(i) {
+      cur = (i + n) % n;
+      slides.style.transform = `translateX(${-100 * cur}%)`;
+      [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === cur));
+      clearInterval(timer);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => go(cur + 1), 5000);
+    }
+    document.querySelector('.hero-arrow.prev').onclick = () => go(cur - 1);
+    document.querySelector('.hero-arrow.next').onclick = () => go(cur + 1);
+    go(0);
+
+    // 강의 신청 창: 로그인 전이면 로그인 버튼, 로그인 후면 신청서
+    const COURSES = ['AI 왕초보반', '중개 실무 AI반', 'SNS 영상반', '바이브코딩반', '무료특강', '아직 모르겠어요'];
+    const dlg = document.getElementById('consult');
+    const form = document.getElementById('apply-form');
+    const msg = document.getElementById('form-msg');
+    form.course.innerHTML = COURSES.map(c => `<option>${c}</option>`).join('');
+
+    async function openApply(course) {
+      const pick = COURSES.includes(course) ? course : '아직 모르겠어요';
+      const user = await NEOB.getUser();
+      // 로그인 전이면 로그인 화면으로 → 로그인 뒤 이 과정이 골라진 신청서로 돌아옴
+      if (!user) { if (dlg.open) dlg.close(); NEOB.goLogin(`index.html?apply=1&course=${encodeURIComponent(pick)}`); return; }
+      document.getElementById('apply-done').hidden = true;
+      form.hidden = false;
+      msg.hidden = true;
+      form.course.value = pick;
+      if (!form.name.value) { const n = NEOB.displayName(user); if (n !== '회원') form.name.value = n; }
+      if (!dlg.open) dlg.showModal();
+    }
+
+    document.addEventListener('click', e => {
+      const o = e.target.closest('[data-open-consult]');
+      if (o) { e.preventDefault(); openApply(o.dataset.course); }
+      if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = form.name.value.trim(), phone = form.phone.value.trim(), memo = form.memo.value.trim();
+      const say = t => { msg.hidden = false; msg.textContent = t; };
+      if (!name) return say('이름을 적어 주세요.');
+      if (!/^0\d{8,10}$/.test(phone.replace(/[^0-9]/g, ''))) return say('연락처를 010-0000-0000 처럼 적어 주세요.');
+      if (!form.agree.checked) return say('개인정보 수집·이용 동의에 체크해 주세요.');
+      const btn = form.querySelector('[type=submit]');
+      btn.disabled = true; say('보내는 중입니다…');
+      const { error } = await NEOB.sb.from('applications').insert({ name, phone, course: form.course.value, memo: memo || null });
+      btn.disabled = false;
+      if (error) return say(error.code === '23505' ? '이미 신청하신 과정입니다. 마이클래스에서 확인해 주세요.' : '신청을 보내지 못했습니다. 잠시 뒤 다시 해 주세요.');
+      form.hidden = true;
+      form.memo.value = '';
+      document.getElementById('apply-done').hidden = false;
+    });
+
+    // 로그인하고 돌아왔을 때 신청 창 바로 열기 (?apply=1&course=…)
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('apply') === '1') {
+      history.replaceState(null, '', location.pathname);
+      openApply(qs.get('course'));
+    }
+
+    // 맨 위로
+    const toTop = document.getElementById('to-top');
+    addEventListener('scroll', () => toTop.classList.toggle('on', scrollY > 600), { passive: true });
+
+    // 보관한 색 시안 다시 보기: 주소 뒤 ?c=a1 또는 ?c=a3
+    const qc = new URLSearchParams(location.search).get('c');
+    if (['a1', 'a2', 'a3'].includes(qc)) document.documentElement.dataset.c = qc;
+  </script>
+</body>
+</html>

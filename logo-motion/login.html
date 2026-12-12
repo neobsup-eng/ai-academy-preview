@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 · 네오비 AI 아카데미</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="index.html" aria-label="처음으로"><img src="img/logo.svg" alt="NEO-B BIZ ACADEMY"></a>
+      <nav class="util" aria-label="회원 메뉴"><a href="index.html">처음으로</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap narrow">
+      <h1>로그인 · 회원가입</h1>
+      <p class="lead">쓰시던 카카오나 구글 계정으로 바로 들어오세요.<br>처음이시면 자동으로 회원가입이 됩니다.</p>
+
+      <div id="signed-in" hidden>
+        <p class="notice"><b id="who"></b>님으로 로그인되어 있습니다.</p>
+        <div class="login-btns">
+          <a class="btn" href="index.html?apply=1">강의 신청하러 가기</a>
+          <a class="btn line" href="my.html">마이클래스</a>
+        </div>
+      </div>
+
+      <div id="signed-out">
+        <div class="login-btns">
+          <button type="button" class="login-btn kakao" data-login="kakao">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.79 1.88 5.23 4.7 6.6-.2.74-.75 2.75-.86 3.18-.13.53.2.52.41.38.17-.11 2.67-1.82 3.75-2.55.65.1 1.32.15 2 .15 5.52 0 10-3.48 10-7.76C22 6.48 17.52 3 12 3z" opacity=".9"/></svg>
+            카카오로 시작하기
+          </button>
+          <button type="button" class="login-btn google" data-login="google">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            구글로 시작하기
+          </button>
+        </div>
+        <p class="fine">로그인하면 <a href="privacy.html">개인정보처리방침</a>에 동의하는 것으로 봅니다. 연락처는 강의를 신청할 때만 받습니다.</p>
+        <p class="notice" id="not-ready" hidden>아직 로그인 연결 전인 시험 화면입니다.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 로그인 뒤 돌아갈 곳: ?next=index.html?apply=1 같은 형식
+    const next = new URLSearchParams(location.search).get('next') || 'index.html';
+    document.querySelectorAll('[data-login]').forEach(b => { b.dataset.next = next; });
+    document.getElementById('not-ready').hidden = NEOB.ready;
+    NEOB.getUser().then(user => {
+      if (!user) return;
+      document.getElementById('who').textContent = NEOB.displayName(user);
+      document.getElementById('signed-in').hidden = false;
+      document.getElementById('signed-out').hidden = true;
+    });
+  </script>
+</body>
+</html>

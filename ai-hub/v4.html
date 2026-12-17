@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4안 앱 탭형 | 네오비 AI 과정 허브</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* 4안: 휴대폰 앱처럼 메뉴 5개를 탭으로. 휴대폰은 화면 아래 탭 5칸, PC는 위 탭 5칸. 로고를 누르면 메인.
+   메인은 좁은 한 줄 카드로 ①~⑤가 내려가고, 아래에 「신청」 막대가 붙어 다닌다. */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;text-decoration:none;font-size:17px}
+.top-in .btn{margin-left:auto;padding:6px 12px;font-size:14px}
+.tabs{display:flex;max-width:720px;margin:0 auto}
+.tabs a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;font-size:15px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--ac)}
+.tabs a i{font-style:normal;display:none;font-size:18px;line-height:1.1}
+#pages{max-width:720px;margin:0 auto;padding:16px 16px 110px}
+#pages .g3,#pages .g4{grid-template-columns:1fr 1fr}
+.applybar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:none}
+.applybar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.applybar-in span{flex:1;font-size:14px}
+body[data-cur="main"] .applybar{display:block}
+
+@media (max-width:760px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);max-width:none}
+  .tabs a{font-size:11.5px;padding:6px 0 8px;border-bottom:0;border-top:3px solid transparent}
+  .tabs a.on{border-color:var(--ac)}
+  .tabs a i{display:block}
+  .applybar{bottom:58px}
+  #pages{padding-bottom:150px}
+  #pages .g3,#pages .g4{grid-template-columns:1fr}
+}
+</style></head>
+<body data-v="4">
+<div class="top">
+  <div class="top-in"><a class="logo" href="#p-main">네오비 비즈아카데미 AI</a><a class="btn" href="#login">로그인</a></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="pages"></div>
+<div class="applybar"><div class="applybar-in"><span><b>1기 모집 중</b> · 남은 자리 ○석</span><a class="btn btn-pri" href="#apply">신청</a></div></div>
+
+<script src="blocks.js"></script>
+<script>
+buildPages(document.getElementById('pages'));
+const ic={course:'📘',room:'🔒',tools:'🧰',cases:'🏆',free:'▶'};
+document.getElementById('tabs').innerHTML = NAV.map(n=>`<a href="#p-${n.k}" data-nav="${n.k}"><i>${ic[n.k]}</i>${n.t}</a>`).join('');
+wire(); router('main');
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5안 한눈 그리드형 | 네오비 AI 과정 허브</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* 5안: 메인 ①~⑤를 바둑판 칸에 나눠 PC 한 화면 안팎에 다 보이게(「한 화면에서 설득이 끝나게」).
+   읽는 순서는 ①→⑤ 그대로, 휴대폰에선 같은 순서로 한 줄. 메뉴 화면도 칸으로 나뉜다. */
+.hd{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hd-in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.logo{font-weight:800;font-size:17px;text-decoration:none;margin-right:auto}
+.hd nav{display:flex;gap:4px}
+.hd nav a{text-decoration:none;font-weight:600;font-size:15px;padding:6px 12px;border-radius:99px}
+.hd nav a.on{background:var(--ink);color:#fff}
+#pages{max-width:1240px;margin:0 auto;padding:16px}
+.page{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);align-items:stretch}
+.page>.blk{margin:0}
+.page>.subnav,.page>.ptitle,.page>.blk-courses,.page>.blk-classroom,.page>.blk-cases,.page>.blk-free,.page>.blk-landing,.page>.blk-making,.page>.blk-toolbox{grid-column:1/-1}
+.page-main>.blk-hero{grid-column:span 2}
+.page-main>.blk-time{grid-column:3}
+.page-main>.blk-change{grid-column:1/-1}
+.page-main>.blk-schedule{grid-column:span 2}
+.page-main>.blk-starter{grid-column:3}
+.page-main>.blk-starter .g3{grid-template-columns:1fr 1fr 1fr}
+.page-main>.blk-starter .ph{min-height:60px}
+.page-main>.blk-others{grid-column:1/-1}
+.page-course>.blk-quiz{grid-column:span 1}
+.page-course>.blk-detail{grid-column:span 2}
+.page-tools>.blk-freetools{grid-column:1/-1}
+.site-bottom{max-width:1240px;margin:0 auto;padding:0 16px}
+
+@media (max-width:860px){
+  .page{grid-template-columns:1fr}
+  .page>*{grid-column:1/-1!important}
+  .hd.hd-5 nav a{border-radius:8px}
+}
+</style></head>
+<body data-v="5">
+<header class="hd hd-5"><div class="hd-in">
+  <a class="logo" href="#p-main">네오비 비즈아카데미 AI</a>
+  <nav id="nav"></nav>
+  <div class="acts"><a class="btn" href="#login">로그인</a> <a class="btn btn-pri" href="#apply">신청</a></div>
+</div></header>
+<div id="pages"></div>
+
+<script src="blocks.js"></script>
+<script>
+buildPages(document.getElementById('pages'));
+// 바닥(공지·상담)은 칸 밖으로
+document.getElementById('pages').after(document.querySelector('.site-bottom'));
+document.getElementById('nav').innerHTML = NAV.map(n=>`<a href="#p-${n.k}" data-nav="${n.k}">${n.t}${n.lock?' 🔒':''}</a>`).join('');
+wire(); router('main');
+</script>
+</body></html>
